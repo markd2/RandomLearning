@@ -3,7 +3,59 @@
  */
 
 
+hooverbork: procedure options(main);
+    declare hoover character(100) varying;
 
+    put skip list ('hello', 'sailor');
+    put list ('greeble', 'bork');
+    put skip edit ('hello', 3.14159)(A(5), F(6,3));
+    hoover = 'hello';
+
+    put skip list ('|' || hoover || '|');
+    put skip list (date);
+    put skip list (repeat('-=', 20));
+    put skip list (time);
+
+end hooverbork;
+
+/* substr fun */
+/* program: procedure options(main);
+    declare x character(100) varying;
+
+    x = "greeble hoover ni peng ni bork";
+    // 30
+    put skip list ('length is ', length(x));
+    put skip list(x);
+    // ble hoover
+    put skip list(substr(x, 5, 10));
+    // shows garbage - length is too much
+    put skip list(substr(x, 15, length(x)));
+    // greeble hoover ek peng ni bork
+    substr(x, 16, 2) = 'ekky'; 
+    put skip list (x);
+    // greeble hoover ekky ni peng ni bork, finally 
+    x = substr(x, 1, 15) || 'ekky ni' || substr(x, 18, length(x) - 18 + 1);
+    put skip list (x);
+
+    if substr(x, 1, 1) = 'g' then do;
+        put skip list('starts with g');
+    end;
+end program;
+*/
+
+/* conditional / while loop */
+/*
+greeble: procedure options(main);
+    declare i fixed;
+
+    i = 0;
+
+    bloop: do while (i < 10);
+        put skip list ("hello sailor", i);
+        i = i + 1;
+    end bloop;
+end greeble;
+*/
 
 /* simple columns */
 /*

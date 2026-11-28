@@ -88,12 +88,27 @@ iron-spring ecosystem, so that's ok.  `make blah` is good enough.
 - typos in varaible names are implicitly given types.  got bitten by that...
 
 
+
+
 ### Misc
 
 Comments are `/* ... */`, newlines ok.  Can't nest.
 
+repeat after me: THEY DO NOT NEST.
+
 Whitespace between tokens is fine, as are newlines. Jsut don't split an element (like a keyword or
 literal string)
+
+Declare values like `declare blah decimal;`.  Also `declare (oop, ack)
+character(100) varying` - the parentheis are factoring-parens, so the
+type/options are applied to each of the goodies in the parens.
+
+FIXED is also a data type, for integer values, to be printed as integer values without needing
+"FIXED(x)". has automatic promotion to DECIMAL.
+
+Can have multiple dimensions of arrays: `declare scores(10,5,20)`.  Is possible to overflow something
+with too big of arrays (managed to segv the compiler by doing a fixed overflow with a redonk number
+of dimensions, like 10,10,10,10,10,10...)
 
 
 ### loops
@@ -108,9 +123,14 @@ literal string)
 
 can of course use variables for things, and can elide the 'by 1' _(get one free)_
 
-Declare values like `declare blah decimal;`.  Also `declare (oop, ack)
-character(100) varying` - the parentheis are factoring-parens, so the
-type/options are applied to each of the goodies in the parens.
+while loop ('conditional loop') syntax
+
+```
+blork: do while (i < 10);
+    i = i + ;
+end blork;
+```
+
 
 ### ifs
 
@@ -143,7 +163,9 @@ Literals are ok,  `put skip list ('greeble bork');`
 
 Print out multiple values with `PUT SKIP LIST (OOP, ACK, BILL);`
 
-`GET LIST (var);` - can also have multiple variables in there.  `GET LIST (oop, ack, blorf);`
+`GET LIST (var);` - can also have multiple variables in there.  `GET LIST (oop, ack, blorf);`  You need
+to terminate each entry on the terminal, and also enclose it with quotes (see below way to not have
+to do that)
 
 They print out in tab stops. five columns is standard. (poet-book) "PL/I has very elaborate and flexible
 facilities for formatting output", which I'll get to eventually. Appendix B.4 has some more info
@@ -155,4 +177,63 @@ When entering values, put a space after the name
 'greeble' |----
 ```
 
+The "SKIP" is what gives a newline before printing.  Omit to append to current output line.
 
+Formatted I/O with `PUT [SKIP] EDIT (list of values)(list of formats)`, same number of items
+in each list. Maybe more in the formats if you use X(w).
+
+* `A(w)` - print a stiring in the next w positions (left-justified). only prints w if length(x) is
+  too long, or space-pads
+* `F(w,d)` - d digits to the right of the decimal point in column width of w. right-justified and ancient.
+  be sure to account for decimal point and leading minus signs in your column width.
+* `X(w)` - skip next w positions.
+
+e.g. 
+
+```
+    put skip edit ('hello', 3.14159)(A(5), F(6,3));
+...
+hello 3.142
+```
+
+"card-image input", using GET EDIT to get string values without having to quote them at the terminal,
+and then can do substr to get at various sub parts of it.  e.g.
+```
+    get edit (hoover) (col(1),a(80));
+```
+
+
+
+### String Stuffs
+
+`varying` in a string declaration means it can have any length up to (or equal) to its
+dimension. Tis incldues a two-byte hidden link prefix in memory.
+
+`||` is the concatenation operator
+
+
+substr - selects certain characters from a string value. 
+
+`SUBSTR('hoover', 2, 3);` is 'oov'
+
+Can be on the left as well: `SUBSTR(x, 2, 4) = 'hallo'` - will replace character 2,3,4,5 with "hall".
+If the rhs is shorter, the lhs portion is filled with blanks.  Does not insert or delete characters,
+just overwriters.  To delete/insert, need to rebuild the string with substr/length/||.
+
+no character indexing (unless you play PREFIX games, but then it kind of breaks with
+VARYING), so for `x(17)` you'd do `SUBSTR(x, 17, 1)`
+
+### Some built-in functions
+
+abs, atan, ceil (floor(x) + 1), cos, exp, floor, length, log, log10, mod(n/d), round, sin, sqrt,
+substr, tan,
+
+date: current date as a string of 6 characters.  can call as `date` or `date()`
+
+time: 9 characters, hhmmssttt - ttt is milliseconds
+
+max(a,b,c,d...)
+
+min(a,b,c,d...)
+
+repeat('-=', 20)
