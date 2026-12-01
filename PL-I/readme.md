@@ -87,8 +87,20 @@ iron-spring ecosystem, so that's ok.  `make blah` is good enough.
 - declare string with `declare (str) character(100) varying;`
 - typos in varaible names are implicitly given types.  got bitten by that...
 
+Can set initial values with `initial`
 
+```
+    declare (y, t) fixed initial(0, 0);  // positional initialization- getting warning for this
+    declare x fixed initial(0);  // one
+    declare oogie(10) fixed init((10) 0);  // expand array value with repeat factor
+    declare colors(3) character(10) init('red', 'green', 'blue');  // positional init of strings
+```
 
+And can make static values that persist in procedures with STATIC. AUTOMATIC is the default.
+
+```
+    declare blahxy fixed static initial(0);
+```
 
 ### Misc
 
@@ -109,6 +121,15 @@ FIXED is also a data type, for integer values, to be printed as integer values w
 Can have multiple dimensions of arrays: `declare scores(10,5,20)`.  Is possible to overflow something
 with too big of arrays (managed to segv the compiler by doing a fixed overflow with a redonk number
 of dimensions, like 10,10,10,10,10,10...)
+
+BEGIN starts a new scope block, can declare variables and whatnot.  Variables declared inside
+only exist inside the block.  Can put variable declarations closer to use.
+
+labels declared in a procedure or block will be used. If one isn't used in the block, then
+enclosing blocks are searched.
+
+can make dynamic arrays by using blocks "dynamic dimensioning", allows arrays to be sized
+exactly right.
 
 
 ### loops
@@ -131,6 +152,11 @@ blork: do while (i < 10);
 end blork;
 ```
 
+if not want to terminate everyting with a space (instead use CR), do
+
+```
+        get edit (value) (L);
+```
 
 ### ifs
 
@@ -202,6 +228,19 @@ and then can do substr to get at various sub parts of it.  e.g.
     get edit (hoover) (col(1),a(80));
 ```
 
+To get interactivity (that is, you can see puts and then enter for a get) via
+
+```
+    declare sysin file stream input env(interactive);
+    declare sysprint file stream output env(interactive);   _(this might be a no-op)_
+```
+
+
+#### EOF
+
+Rather than having sentinal values in the data stream to know when to stop processing,
+ can use `ON ENDFILE GO TO target-name;`
+
 
 
 ### String Stuffs
@@ -237,3 +276,79 @@ max(a,b,c,d...)
 min(a,b,c,d...)
 
 repeat('-=', 20)
+
+
+### Subroutines / User-Defined Functions
+
+The poet book omits these through the narrative, but visiting in section B.9. (BNice...)
+
+(I like the explanation of "personalizing the language for a particular type of program")
+
+function procedure - can be used in expression, and (unprefixed?) procedures that are 
+invoked by a CALL.
+
+"see the conway-gries primer or introduction"
+
+Example procedure. 
+
+```
+    swap: procedure(x, y);
+        declare (x, y) fixed;
+        declare t fixed;
+        t = x;
+        x = y;
+        y = t;
+    end swap;
+```
+
+Parameters passed by reference, unless the types differ, in which
+case they're put into temporaries and effectively passed by value.
+There is a BYVALUE you can decorate parameters with, but iron spring doesn't do it.
+
+character(*) must be used for string parameters.  A(*) for one-D array, A(*,*) for two.
+EXCEPT in the Iron spring compiler - that area is still being worked on. You can 
+specify a fixed size in the parameter list and have array passing be reliable.
+
+
+This needs to be inside the program: `options(main); end;` block.  Also could do
+
+```
+fnord: procedure options(main);
+main/subprocedures
+end fnord;
+```
+
+Can also RETURN out of the middle of a procedure.
+
+Iron Spring seems to be RECURSIVE by default.  On IBMs (apparently)
+you need to do
+
+`factorio: procedure(n) returns(fixed) recursive;`
+
+to have it use stack space instead of static allocation.
+
+```
+    declare (n, i) fixed;
+    get list (n);
+    fmb: begin;
+        declare weight(n) float;
+```
+
+though iron mountain compiler seems to be blow up. Kind of weird - whatever is
+entered for N, we get a bad pointer address there.
+
+Functions work similarly with the returns(type) and an argumentative return.
+
+
+```
+Factorio: procedure(n) returns(fixed);
+    declare n fixed;
+
+    if n <= 1 then
+        return(1);
+    else
+        return(n * factorio(n-1));
+end factorio;
+```
+
+when declared

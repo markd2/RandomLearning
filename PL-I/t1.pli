@@ -3,7 +3,160 @@
  */
 
 
+flargh: procedure options(main);
+    
+    call hanoi(1, 2, 3, 5);
+
+    hanoi: procedure(x,y,z,n) recursive;
+       declare (x,y,z,n) fixed;
+       if n = 1 then
+           put skip list('move disk from',x,'to',y);
+       else do;
+           call hanoi(x, z, y, n-1);
+           put skip list('move disk from',x,'to',y);
+           call hanoi(z,y,x,n-1);
+       end;
+    end hanoi;
+
+end flargh;
+
+/* play with scoped access of variables - 'internal procedures' */
+/*
+crozures: procedure options(main);
+    declare i fixed initial(0);
+
+    call oopack;
+    put skip list (i);
+    call oopack;
+    put skip list (i);
+
+    oopack: procedure;
+        declare j fixed initial(i);
+        i = i + 1;
+        
+        call splunge;
+        put skip list ('j ', j);
+        splunge: procedure;
+            j = j + 7;
+        end splunge;
+    end oopack;
+end crozures;
+*/
+
+/* dynmic arrays - didn't work with Iron Thingie */
+/*
+flargle: procedure options(main);
+    declare (n, i) fixed;
+    get list (n);
+    fmb: begin;
+        declare weight(n) float;
+        do i = 1 to n;
+            get list (weight(i));
+        end;
+        do i = 1 to n;
+            put skip list (weight(i));
+        end;
+    end fmb;
+end flargle;
+*/
+
+/* sub programs */
+/*
+fnord: package exports(*);
+
+greeble: procedure options(main);
+    declare (y, t) fixed;
+    declare x fixed initial(0);
+    declare blah character(100) varying;
+    declare oogie(10) fixed;
+    declare colors(3) character(10) init('red', 'green', 'blue');
+
+    x = 10;
+    y = 20;
+    call swap(x, y);
+    put skip list (x, y);
+
+    blah = 'hoover ni bork';
+    
+    bloop: do t = 1 to 10;
+        oogie(t) = t;
+    end bloop;
+
+    put skip list ('huh', oogie(1), oogie(2));
+
+    call splunge(oogie, blah);
+
+    put skip list ('thing 1');
+    x = factorio(5);
+    put skip list (x);
+    put skip list ('thing 2');
+    x = factorio(5);
+    put skip list (x);
+    put skip list ('thing 3');
+    x = factorio(5);
+    put skip list (x);
+end greeble;
+
+swap: procedure(x, y);
+    declare (x, y) fixed byvalue;
+    declare t fixed;
+    t = x;
+    x = y;
+    y = t;
+end swap;
+
+splunge: procedure(b, a);
+    declare b(100) fixed;
+    declare a character (*);
+
+    put skip list (a || '<- blah');
+    put skip list (b(1), b(2), b(3));
+end splunge;
+
+factorio: procedure(n) returns(fixed);
+    declare n fixed;
+
+    declare blahxy fixed static initial(0);
+    blahxy = blahxy + 1;
+    put skip list ('static ', blahxy);
+
+    if n <= 1 then
+        return(1);
+    else
+        return(n * factorio(n-1));
+end factorio;
+end fnord;
+*/
+
+
+/* play with ON ENDFILE */
+/*
+flongwaffle: procedure options(main);
+    declare sysin file stream input env(interactive);
+    declare sysprint file stream output env(interactive);
+
+    declare numnums(100) fixed;
+    declare i,j fixed;
+
+    i = 0;
+
+    on endfile go to allDone;
+    readLoop: do while (1);
+        i = i + 1;
+        get edit (numnums(i)) (L);
+    end readLoop;
+    allDone:;
+
+    printLoop: do j = 1 to i-1;
+        put skip list(j, numnums(j));
+    end printLoop;
+end flongwaffle;
+*/
+
+/* put edit list ,and some built in functions */
+/*
 hooverbork: procedure options(main);
+
     declare hoover character(100) varying;
 
     put skip list ('hello', 'sailor');
@@ -17,6 +170,7 @@ hooverbork: procedure options(main);
     put skip list (time);
 
 end hooverbork;
+*/
 
 /* substr fun */
 /* program: procedure options(main);
