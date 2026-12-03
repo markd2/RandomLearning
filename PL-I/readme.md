@@ -1,5 +1,21 @@
 # PL/I
 
+¬
+
+To insert the PL/I "not" (NOT) character `¬`: `Ctrl-X 8 [RET] 00ac [RET]` . On IBM-ecosystem keyboards,
+it's Shift-6.
+
+But be careful. If you save as UTF-8, then that character turns in to a two-character thingie that
+confuses the compiler.
+
+In emacs, can C-x RET f  and then change the file coding sytem to iso-8859-1.
+
+Also can pass some compiler flags and use ^= instead (all of the samples use ^=, but I kind
+of want to be authentic (young. #starCitizen))
+
+emacs M-x auto-revert-mode for the listing file
+
+
 (tmux tricks - split vertically with ^B % , switch with ^B o
 )
 
@@ -144,12 +160,20 @@ exactly right.
 
 can of course use variables for things, and can elide the 'by 1' _(get one free)_
 
-while loop ('conditional loop') syntax
+while loop ('conditional loop') syntax  (the parens are important and easy to forget)
 
 ```
 blork: do while (i < 10);
     i = i + ;
 end blork;
+```
+
+The label is optional:
+
+```
+do i = 1 to length(a);
+    blah;
+end;
 ```
 
 if not want to terminate everyting with a space (instead use CR), do
@@ -168,6 +192,15 @@ end;
 
 The DO;END; is like bracing an if in C (and prevents the same classic class of errors).
 Could do `IF BLAH THEN OOP; ELSE ACK;`
+
+to 'continue' in a loop, use ITERATE;
+
+```
+    do i = 1 to length(route);
+        if substr(route, i, 1) = ' ' then iterate;
+        put skip list (i, substr(route, i, 1));
+    end;
+```
 
 
 ### comparisons
@@ -235,6 +268,12 @@ To get interactivity (that is, you can see puts and then enter for a get) via
     declare sysprint file stream output env(interactive);   _(this might be a no-op)_
 ```
 
+Reading humungous strings will blast out the default 120 character record size.
+Embiggen with
+
+```
+    declare sysin file stream input env (v text recsize(4096));
+```
 
 #### EOF
 
@@ -352,3 +391,40 @@ end factorio;
 ```
 
 when declared
+
+### Structs and and whatnot
+
+a way of doing data structures with dynamic allocation (say making a tree or linked list)
+
+```
+    declare pointArray(10) pointer;
+    declare p pointer;
+
+    declare 1 point based(p),
+        2 x fixed,
+        2 y fixed;
+
+    do i = 1 to 10;
+        allocate point set(pointArray(i));
+        pointArray(i)->x = i * 3;   /* pointArray(i)->point.x is the full syntax */
+        pointArray(i)->y = i * 4;
+    end;
+
+    put skip list (pointArray(2)->x);
+
+    do i = 1 to 10;
+        free pointArray(i)->point;
+    end;
+```
+
+knowing the count ahead of time (maybe can use BEGIN blocks to make more flexible):
+
+```
+    declare 1 points(10),
+        2 x fixed,
+        2 y fixed;
+
+    do i = 1 to 10;
+        points(i).x = i;
+    end;
+```
