@@ -118,6 +118,22 @@ And can make static values that persist in procedures with STATIC. AUTOMATIC is 
     declare blahxy fixed static initial(0);
 ```
 
+Can enable array bounds checking with
+
+```
+(subscriptrange):
+florbmonster: procedure options(main);
+    declare flong(100) fixed;
+    on subscriptrange do;
+        put skip list ('oops all subscripts');
+        stop;
+    end;
+
+    flong(101) = 23;
+end florbmonster;
+```
+
+
 ### Misc
 
 Comments are `/* ... */`, newlines ok.  Can't nest.
@@ -182,6 +198,67 @@ if not want to terminate everyting with a space (instead use CR), do
         get edit (value) (L);
 ```
 
+Also, "do at least once"
+
+```
+    do until (k > 20);
+        put skip list (k);
+        k = k + 1;
+    end;
+```
+
+### more labels
+
+can have labels with numbers, and then be able to branch to one of them
+based on an expression.
+
+```
+    goto splunge(i);
+
+    stop;
+
+    splunge(1):
+        put skip list ('at 1');
+    splunge(2):
+        put skip list ('at 2');
+    splunge(3):
+        put skip list ('at 3');
+    splunge(4):
+        put skip list ('at 4');
+    splunge(5):
+        put skip list ('at 5');
+    splunge(6):
+        put skip list ('at 6');
+    done:
+        put skip list ('all done!');
+```
+
+"the unsubscripted label name represents the implicit declration
+of a label array constant"
+
+can also store label names into variables and use that for displach:
+
+```
+    declare spork label;
+
+    if i = 1 then do;
+        spork = oop1;
+    end; else if i = 2 then do;
+        spork = oop2;
+    end; else do;
+         spork = oop3;
+    end;
+
+    goto spork;
+    ...
+    oop1:
+        ...
+    oop2:
+        ...
+    oop3:
+        ...
+```
+
 ### ifs
 
 ```
@@ -199,6 +276,29 @@ to 'continue' in a loop, use ITERATE;
     do i = 1 to length(route);
         if substr(route, i, 1) = ' ' then iterate;
         put skip list (i, substr(route, i, 1));
+    end;
+```
+
+to `break` in a loop, use LEAVE
+
+out of a simple loop
+
+```
+    do i = 1 to 10;
+        if i = 5 then leave;
+        put skip list (i);
+    end;
+```
+
+or breaking out of nestage
+
+```
+    oof:
+    do i = 1 to 5;
+      do j = 1 to 3;
+        if i = 3 & j = 2 then leave oof;
+        put skip list (i, j);
+      end;
     end;
 ```
 
@@ -428,3 +528,64 @@ knowing the count ahead of time (maybe can use BEGIN blocks to make more flexibl
         points(i).x = i;
     end;
 ```
+
+### Select-when
+
+There's different froms of the select statement, running statements baed on the result
+of a test.
+
+Two forms:  expressions tested for truthiness / falsiness.  Other is whether have the same
+values as another expression (a.k.a. the select-expression)
+Both have an OTHER[WISE] catch-all
+
+First form omits the select-expression:
+
+```
+    select;
+        when (a = 2) x = 12;
+        when (a = 3) x = 14;
+        otherwise x = a;
+    end;
+```
+
+WHEN expressions are evaluated in order.  Expression inside of a when might be evaluated in
+any order (or not at all - looks like short-circuiting)
+
+ANY lets picking from a set of values (OR-style), or prefix with ALL (AND-style)
+
+Apparenlty this is a VAX extension
+```
+        when any (a=10, a=20, a=30) put skip list ('florbz');
+        when all (a > 90, a < 95) put skip list ('flallal');
+```
+
+Iron Spring and IBM do something like
+
+```
+    select;
+        when (a=10, a=20, a=30) put skip list ('florbz');
+        when (a=50) put skip list ('flor5z');
+        when (a=60) put skip list ('flor6z');
+        when (a=70) put skip list ('flor7z');
+        when (a=80) put skip list ('flor9z');
+        when (a=90) put skip list ('flor8z');
+        when (a > 90 & a < 95) put skip list ('flallal');
+
+        otherwise put skip list ('.');
+    end;
+```
+
+also using select-expression
+```
+    select(a);
+        when (50) put skip list ('glong');
+        when (60, 61, 62) put skip list ('glorp');
+    end;
+```
+
+(iron spring doesn't support WHEN ANY and WHEN ALL)
+
+Runtime error if you don't hit a WHEN inside a select.
+
+
+

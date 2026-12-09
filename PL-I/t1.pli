@@ -3,6 +3,131 @@
  */
 
 
+/* label arrays n'at */
+grong: procedure options(main);
+    declare spork label;
+    declare i fixed(5) init (2);
+
+    goto splunge(i);
+
+    stop;
+
+    splunge(1):
+        put skip list ('at 1');
+    splunge(2):
+        put skip list ('at 2');
+    splunge(3):
+        put skip list ('at 3');
+    splunge(4):
+        put skip list ('at 4');
+    splunge(5):
+        put skip list ('at 5');
+    splunge(6):
+        put skip list ('at 6');
+    done:
+        put skip list ('all done!');
+
+    if i = 1 then do;
+        spork = oop1;
+    end; else if i = 2 then do;
+        spork = oop2;
+    end; else do;
+         spork = oop3;
+    end;
+
+    goto spork;
+
+    stop;
+
+    oop1:
+        put skip list ('oop 1');
+        stop;
+
+    oop2:
+        put skip list ('oop 2');
+        stop;
+
+    oop3:
+        put skip list ('oop 3');
+        stop;
+end grong;
+
+/* LEAVE it */
+/*
+blarg: procedure options(main);
+    declare i fixed;
+
+    do i = 1 to 10;
+        if i = 5 then leave;
+        put skip list (i);
+    end;
+
+    oof:
+    do i = 1 to 5;
+      do j = 1 to 3;
+        if i = 3 & j = 2 then leave oof;
+        put skip list (i, j);
+      end;
+    end;
+end blarg;
+*/
+
+/* Select-when */
+/*
+hoover: procedure options(main);
+    declare a fixed;
+
+    do a = 1 to 100;
+    select;
+        when (a=10, a=20, a=30) put skip list ('florbz');
+        when (a=50) put skip list ('flor5z');
+        when (a=60) put skip list ('flor6z');
+        when (a=70) put skip list ('flor7z');
+        when (a=80) put skip list ('flor9z');
+        when (a=90) put skip list ('flor8z');
+        when (a > 90 & a < 95) put skip list ('flallal');
+
+        otherwise put skip list ('.'); 
+    end;
+    end;
+
+    select(a);
+        when (50) put skip list ('glong');
+        when (60, 61, 62) put skip list ('glorp');
+    end;
+end hoover;
+*/
+
+/* do-until */
+/*
+greeble: procedure options(main);
+    declare k fixed init(0);
+
+    do until (k > 20);
+        put skip list (k);
+        k = k + 1;
+    end;
+end greeble;
+*/
+
+/* array bounds checking */
+/*
+(subscriptrange):
+florbmonster: procedure options(main);
+    declare flong(100) fixed;
+    on subscriptrange do;
+        put skip list ('oops all subscripts');
+        stop;
+    end;
+
+    flong(101) = 23;
+
+end florbmonster;
+*/
+
+
+
+/*
 flargh: procedure options(main);
     
     call hanoi(1, 2, 3, 5);
@@ -17,8 +142,8 @@ flargh: procedure options(main);
            call hanoi(z,y,x,n-1);
        end;
     end hanoi;
-
 end flargh;
+*/
 
 /* play with scoped access of variables - 'internal procedures' */
 /*
